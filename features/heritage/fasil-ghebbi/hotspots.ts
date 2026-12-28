@@ -1,5 +1,6 @@
 import type { HotspotContent, HotspotSource } from "../content";
 import { HOTSPOTS as CASTLE_HOTSPOTS } from "../fasilides-castle/hotspots";
+import { GALLERY } from "./gallery";
 import { BUILDINGS, fromPlan, GATES, type BuildingId } from "./layout";
 
 /**
@@ -12,6 +13,7 @@ const DE: HotspotSource = { label: "Wikipedia (de) — Fasil Ghebbi", url: "http
 const HE: HotspotSource = { label: "Wikipedia (he) — Fasil Gemb, with the numbered plan and bird's-eye drawing of the enclosure", url: "https://he.wikipedia.org/wiki/%D7%A4%D7%90%D7%A1%D7%99%D7%9C_%D7%92%D7%9E%D7%91" };
 const ZAMANI: HotspotSource = { label: "Zamani Project (University of Cape Town) — Fasil Ghebbi", url: "https://zamaniproject.org/site-ethiopia-gondar-fasil-ghebbi.html" };
 const COMMONS: HotspotSource = { label: "Wikimedia Commons — Fasil Ghebbi", url: "https://commons.wikimedia.org/wiki/Category:Fasil_Ghebbi" };
+const FOOTAGE: HotspotSource = { label: "Motion Array — aerial footage of the Fasil Ghebbi by Alen Tkalcec (public preview)", url: "https://motionarray.com/stock-video/aerial-panorama-of-fasil-ghebbi-fortress-in-gondar-ethiopia-3768946/" };
 const DRAWING: HotspotSource = { label: "Wikimedia Commons — bird's-eye view of the enclosure after Monti della Corte, I Castelli di Gondar (1938), CC0", url: "https://commons.wikimedia.org/wiki/File:FasilGibiMetNu.jpg" };
 
 const at = (id: BuildingId, y: number): [number, number, number] => {
@@ -140,6 +142,30 @@ const COMPOUND: HotspotContent[] = [
       "The wall's course follows the plan; its height and the form of the gateways are estimated from photographs.",
     ],
     sources: [EN, HE],
+  },
+  {
+    id: "gallery",
+    title: "The walled range by the library",
+    position: [GALLERY.x, 6.5, -50],
+    kind: "documented",
+    teaser: "A long walled range between the library and the castle",
+    body: [
+      "A long, narrow range runs from beside the library of Yohannes I towards Fasilides' castle, with a tower at each end. Photographs from before the restoration show it as a ruin with double walls; recent photographs and drone footage show it restored and rendered white, its top a walkway between parapets that rises towards the castle and climbs by steps to a door in the end tower.",
+      "Its name is not identified here, and it is not on the numbered plan this reconstruction follows. Its line, the size of its towers and all heights are estimated from photographs; the low walls that join its end tower to the castle are not modelled.",
+    ],
+    sources: [FOOTAGE, COMMONS],
+  },
+  {
+    id: "grounds",
+    title: "The renewed grounds",
+    position: [-5.4, 3, -45],
+    kind: "documented",
+    teaser: "Lawns, paved walks and a formal approach to the castle",
+    body: [
+      "Recent photographs and drone footage show the enclosure's grounds laid out anew: mown lawns over most of the compound; curving walks of irregular flagstones joining the buildings; a court of large slabs before the castle's entrance stair, with an arch and a walled passage beside it; and low bollard lights along the walks. These are modern works on the historic site, not part of the 17th-century enclosure.",
+      "The walks' routes are read from the footage and are good to a few metres; their widths, the stepping stones and the planted bed are estimated. The bollard lights can be hidden.",
+    ],
+    sources: [FOOTAGE],
   },
 ];
 

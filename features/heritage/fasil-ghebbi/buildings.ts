@@ -27,6 +27,29 @@ export function placeOf(id: BuildingId): THREE.Matrix4 {
 }
 const sizeOf = (id: BuildingId) => BUILDINGS.find((q) => q.id === id)!.size;
 
+/**
+ * A timber balcony along a building's front (z = faceZ, outward +z), from u0 to u1 along x:
+ * joists projecting from the wall, a plank floor, square posts, a top rail and a mid rail
+ * (references/fasiledes-detail, images (8)–(10)).
+ */
+function timberBalcony(batch: MeshBatch, wood: THREE.Material, m: THREE.Matrix4, u0: number, u1: number, faceZ: number, y: number, depth: number): void {
+  const z1 = faceZ + depth;
+  batch.add(wood, blockGeometry(u0, y, faceZ, u1, y + 0.12, z1), m);
+  for (let u = u0 + 0.15; u <= u1 - 0.1; u += 0.7) batch.add(wood, blockGeometry(u - 0.07, y - 0.22, faceZ - 0.1, u + 0.07, y, z1 + 0.1), m);
+  const posts = Math.max(2, Math.round((u1 - u0) / 1.1));
+  for (let k = 0; k <= posts; k++) {
+    const u = u0 + 0.06 + ((u1 - u0 - 0.12) * k) / posts;
+    batch.add(wood, blockGeometry(u - 0.06, y + 0.12, z1 - 0.12, u + 0.06, y + 1.1, z1), m);
+  }
+  for (const [h, t] of [[1.02, 0.1], [0.55, 0.06]]) {
+    batch.add(wood, blockGeometry(u0, y + h, z1 - 0.12, u1, y + h + t, z1), m);
+    batch.add(wood, blockGeometry(u0, y + h, faceZ, u0 + 0.1, y + h + t, z1), m);
+    batch.add(wood, blockGeometry(u1 - 0.1, y + h, faceZ, u1, y + h + t, z1), m);
+  }
+  // Close-set balusters between the rails.
+  for (let u = u0 + 0.2; u < u1 - 0.1; u += 0.22) batch.add(wood, blockGeometry(u - 0.025, y + 0.12, z1 - 0.09, u + 0.025, y + 1.02, z1 - 0.04), m);
+}
+
 export function buildCompound(batch: MeshBatch, mats: KitMaterials): Placed[] {
   const out: Placed[] = [];
   const add = (id: BuildingId, build: (m: THREE.Matrix4, L: number, W: number) => LocalBox[]) => {
@@ -38,9 +61,15 @@ export function buildCompound(batch: MeshBatch, mats: KitMaterials): Placed[] {
   // 4. Palace of Iyasu I: a long two-storey hall, crenellated, three great arches below and
   // arched windows above, a heavy tower rising above the parapet at one end (g02, g04, g07);
   // the interior open (roof gone).
+  // As restored (references/fasiledes-detail, gondar-castle-restoration…worqamba-tours): the
+  // end tower capped by a limewashed dome, and a round turret with a dome at the other front corner.
   add("iyasu", (m, L, W) => {
     squareTower(batch, mats, m, L / 2 - 3.1, 0, 6.6, 0, 16.2);
+    const cap = new THREE.SphereGeometry(2.4, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(L / 2 - 3.1, 16.2, 0);
+    batch.add(mats.dome, cap, m);
+    const turret = roundTower(batch, mats, m, -L / 2 + 0.3, W / 2 - 0.3, 1.8, 13.6, "dome");
     return [
+      ...turret,
     ...block(batch, mats, m, {
       length: L, width: W, height: 12, thickness: 1.2, wall: "rubble", parapet: "round", courses: [6.4],
       openings: [...row("front", 3, L * 0.55, (f, at) => arch(f, at, 2.0, 3.6)), ...row("front", 3, L * 0.55, (f, at) => win(f, at, 7.4, 1.0, 2.0)),
@@ -75,14 +104,19 @@ export function buildCompound(batch: MeshBatch, mats: KitMaterials): Placed[] {
   });
   // 8. Chancellery of Yohannes I: a massive block, two great arches below, arched windows
   // with red dressings above, crenellated, a small crenellated tower rising from one corner (g23–g27).
+  // As restored (references/fasiledes-detail, images (8)–(10)): the two great arches closed by
+  // tall timber doors, a timber balcony on joists across the front below the upper windows,
+  // with a brown railing, and a round turret with a limewashed dome at the front corner.
   add("chancellery", (m, L, W) => {
     const boxes = block(batch, mats, m, {
       length: L, width: W, height: 12, thickness: 1.2, wall: "rubble", parapet: "round", roof: true, courses: [6.0],
-      openings: [arch("front", -L * 0.17, 2.4, 4.4), arch("front", L * 0.17, 2.4, 4.4), ...row("front", 4, L * 0.7, (f, at) => win(f, at, 7.3, 0.8, 1.7)),
+      openings: [door("front", -L * 0.17, 2.4, 4.4), door("front", L * 0.17, 2.4, 4.4), ...row("front", 4, L * 0.7, (f, at) => win(f, at, 7.3, 0.8, 1.7)),
         door("left", 0), ...row("left", 2, W * 0.6, (f, at) => win(f, at, 7.3, 0.8, 1.7)), ...row("back", 3, L * 0.6, (f, at) => win(f, at, 7.3, 0.8, 1.7))],
     });
     squareTower(batch, mats, m, -L / 2 + 2.2, -W / 2 + 2.2, 4.2, 12, 4.8);
-    return boxes;
+    const turret = roundTower(batch, mats, m, L / 2 - 0.2, W / 2 - 0.2, 1.7, 13.2, "dome");
+    timberBalcony(batch, mats.doors, m, -L * 0.36, L * 0.3, W / 2, 6.9, 1.15);
+    return [...boxes, ...turret];
   });
   // 9. Library of Yohannes I: a plastered two-storey cube; two great arched windows with red
   // dressings below, a row of small arched windows above, a parapet pierced by a lattice and

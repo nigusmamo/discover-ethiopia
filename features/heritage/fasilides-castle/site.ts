@@ -10,6 +10,7 @@ import { FRAME_BEARING } from "./dimensions";
 import { buildEnvironment } from "./environment";
 import { HOTSPOTS } from "./hotspots";
 import { buildKeep } from "./keep";
+import { restorationLayer } from "./restoration";
 import { buildEntranceStair } from "./stairs";
 import { buildTowers } from "./towers";
 import { buildWalkMap, insideCastle, walkSpawn } from "./walk";
@@ -106,6 +107,7 @@ export const fasilidesCastle: SiteDefinition = {
       floorAt: () => 0,
       exposureAt: (p) => (insideCastle(p) ? INDOOR_EXPOSURE : 1),
       update: grass.update,
+      layers: [restorationLayer(Object.values(mats) as THREE.Material[])],
     };
   },
 };
