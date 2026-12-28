@@ -67,6 +67,12 @@ export interface StoneOptions {
    * on any surface (walls, towers, domes) because the stones are cells of 3D space.
    */
   rubble?: { size: number; mortar: THREE.ColorRepresentation; mortarWidth?: number };
+  /**
+   * Cut paving slabs on up-facing surfaces: rectangles `length` × `width` metres laid in
+   * running bond, their long side at `angle` radians from world +X (about Y), with thin
+   * dark joints. Faces that are not up-facing are untouched.
+   */
+  slabs?: { length: number; width: number; angle?: number };
 }
 
 const MAX_STAINS = 4;
@@ -99,6 +105,7 @@ uniform float uMossToY;
 uniform float uRubble;
 uniform float uMortarWidth;
 uniform vec3 uMortar;
+uniform vec3 uSlabs;
 varying vec3 vStoneWorldPos;
 varying vec3 vStoneWorldNormal;
 
@@ -164,6 +171,17 @@ if (uRubble > 0.0) {
   sBase *= 0.86 + 0.28 * sCell.y;
   sJointR = smoothstep(uMortarWidth * 0.4, uMortarWidth * (1.0 + 0.6 * sFine), sCell.x);
   sBase = mix(mix(sBase, uMortar, 0.75) * (0.9 + 0.2 * sFine), sBase, sJointR);
+}
+// Cut slabs in running bond on up-facing surfaces (paved courts and walks).
+if (uSlabs.x > 0.0 && sUp > 0.6) {
+  vec2 sP = vec2(cos(uSlabs.z) * sWp.x + sin(uSlabs.z) * sWp.z, -sin(uSlabs.z) * sWp.x + cos(uSlabs.z) * sWp.z);
+  float sRow = floor(sP.y / uSlabs.y);
+  float sU = sP.x / uSlabs.x + 0.5 * mod(sRow, 2.0);
+  float sFu = fract(sU), sFv = fract(sP.y / uSlabs.y);
+  float sJd = min(min(sFu, 1.0 - sFu) * uSlabs.x, min(sFv, 1.0 - sFv) * uSlabs.y);
+  sBase *= 0.9 + 0.2 * sHash3(vec3(floor(sU), sRow, 4.0)).x;
+  sJointR = min(sJointR, smoothstep(0.003, 0.009 + 0.004 * sFine, sJd));
+  sBase = mix(sBase * 0.6, sBase, sJointR);
 }
 // Water staining runs down vertical faces.
 float sStreak = sNoise(vec3(sWp.x * 2.2, sWp.y * 0.12, sWp.z * 2.2));
@@ -270,8 +288,11 @@ export function createStoneMaterial(o: StoneOptions): THREE.MeshStandardMaterial
     uRubble: { value: o.rubble?.size ?? 0 },
     uMortarWidth: { value: o.rubble?.mortarWidth ?? 0.025 },
     uMortar: { value: new THREE.Color(o.rubble?.mortar ?? 0xffffff) },
+    uSlabs: { value: new THREE.Vector3(o.slabs?.length ?? 0, o.slabs?.width ?? 1, o.slabs?.angle ?? 0) },
     uNoise3D: { value: getNoiseTexture() },
   };
+  // Exposed so a site can retune a material live (e.g. a restoration toggle).
+  material.userData.stoneUniforms = uniforms;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -299,6 +320,6 @@ vStoneWorldNormal = normalize(mat3(modelMatrix) * sNormal);`,
       );
   };
   // Same GLSL for every stone material; parameters differ only by uniform values.
-  material.customProgramCacheKey = () => "procedural-stone-v11";
+  material.customProgramCacheKey = () => "procedural-stone-v12";
   return material;
 }

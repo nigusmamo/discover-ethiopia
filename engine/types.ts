@@ -10,6 +10,8 @@ export interface ViewPreset {
   position: Vec3;
   target: Vec3;
   fov?: number;
+  /** Once there, keep circling the target at this many degrees per second (a drone shot) until the visitor takes over. */
+  orbit?: number;
 }
 
 export interface SunSettings {
@@ -80,4 +82,6 @@ export interface SiteLayer {
   objects: THREE.Object3D[];
   /** Shown at start. */
   visible: boolean;
+  /** Called with the new state, for layers that change the scene rather than show objects (e.g. materials). */
+  apply?: (visible: boolean) => void;
 }

@@ -6,7 +6,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { FirstPersonControls, type Spawn } from "../controls/FirstPersonControls";
 import { HotspotManager } from "../interactions/HotspotManager";
-import type { PreviewOrbit, SiteDefinition, SiteLayer } from "../types";
+import type { PreviewOrbit, SiteDefinition, SiteLayer, ViewPreset } from "../types";
 import { disposeNoiseTexture } from "../materials/noiseTexture";
 import { disposePaintTextures } from "../materials/painted";
 import { Lighting } from "./Lighting";
@@ -40,6 +40,8 @@ interface ViewTween {
   fromFov: number;
   toFov: number;
   lift: number;
+  /** The view being moved to (its drone orbit starts on arrival). */
+  view: ViewPreset;
   elapsed: number;
   duration: number;
 }
@@ -132,7 +134,10 @@ export class Experience {
     this.floorAt = built?.floorAt ?? null;
     this.exposureAt = built?.exposureAt ?? null;
     this.layers = built?.layers ?? [];
-    for (const layer of this.layers) for (const o of layer.objects) o.visible = layer.visible;
+    for (const layer of this.layers) {
+      for (const o of layer.objects) o.visible = layer.visible;
+      layer.apply?.(layer.visible);
+    }
     if (built?.walk && !preview) {
       this.walker = new FirstPersonControls(this.camera, this.renderer.domElement, built.walk.map);
       this.walker.addEventListener("lockchange", () => this.events.dispatchEvent(new Event("lockchange")));
@@ -218,6 +223,7 @@ export class Experience {
     const layer = this.layers.find((l) => l.id === id);
     if (!layer) return;
     for (const o of layer.objects) o.visible = visible;
+    layer.apply?.(visible);
     this.renderer.shadowMap.needsUpdate = true;
   }
 
@@ -249,6 +255,7 @@ export class Experience {
     if (!view || this.preview) return;
     const fromWalk = this._mode === "walk";
     if (fromWalk) this.setMode("orbit");
+    this.controls.autoRotate = false;
     const toPosition = new THREE.Vector3(...view.position), toTarget = new THREE.Vector3(...view.target);
     const toFov = view.fov ?? 50;
     // Leaving walk mode jumps (the walker's view has no orbit target to glide from).
@@ -259,6 +266,7 @@ export class Experience {
       this.camera.updateProjectionMatrix();
       this.controls.target.copy(toTarget);
       this.controls.update();
+      this.startOrbit(view);
       return;
     }
     const distance = this.camera.position.distanceTo(toPosition);
@@ -267,6 +275,7 @@ export class Experience {
       fromTarget: this.controls.target.clone(), toTarget,
       fromFov: this.camera.fov, toFov,
       lift: Math.min(12, distance * 0.25),
+      view,
       elapsed: 0,
       duration: THREE.MathUtils.clamp(0.8 + distance / 40, 1, 2.2),
     };
@@ -275,7 +284,14 @@ export class Experience {
 
   private readonly cancelTween = () => {
     this.tween = null;
+    this.controls.autoRotate = false;
   };
+
+  /** Starts the view's drone orbit, if it has one (OrbitControls' speed 1 is 6° a second). */
+  private startOrbit(view: ViewPreset): void {
+    this.controls.autoRotate = !!view.orbit && !reducedMotion();
+    this.controls.autoRotateSpeed = (view.orbit ?? 0) / 6;
+  }
 
   private stepTween(dt: number): void {
     const t = this.tween!;
@@ -290,6 +306,7 @@ export class Experience {
     if (k >= 1) {
       this.tween = null;
       this.controls.enabled = true;
+      this.startOrbit(t.view);
     }
   }
 
