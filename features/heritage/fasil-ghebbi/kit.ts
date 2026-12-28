@@ -136,11 +136,12 @@ function parapet(batch: MeshBatch, mats: KitMaterials, m: THREE.Matrix4, u0: num
   const wallMat = mats[o.wall];
   const y = o.height;
   if (o.parapet === "pierced") {
-    // The library's parapet: a band pierced by a lattice of crosses, round-topped merlons above (g18–g21).
+    // The library's parapet: a band of red tuff pierced by a lattice of crosses, round-topped
+    // merlons above (g18–g21; restored, references/fasiledes-detail images (11)).
     const band = 0.75;
     const holes: Contour[] = [];
     for (let u = u0 + 0.45; u < u1 - 0.35; u += 0.42) holes.push(rectContour(u, y + 0.18, 0.2, 0.38));
-    batch.add(wallMat, slab([v2(u0, y), v2(u1, y), v2(u1, y + band), v2(u0, y + band)], holes, 0.35), m);
+    batch.add(mats.tuff, slab([v2(u0, y), v2(u1, y), v2(u1, y + band), v2(u0, y + band)], holes, 0.35), m);
     batch.add(mats.dressing, blockGeometry(u0 - 0.05, y - 0.08, 0, u1 + 0.05, y + 0.05, 0.1), m);
     batch.add(mats.dressing, blockGeometry(u0 - 0.05, y + band, -0.4, u1 + 0.05, y + band + 0.1, 0.06), m);
     for (const g of merlonRow(u0, u1, mer.pitch * 1.4, y + band + 0.1, mer.width, mer.height, -0.4, 0)) batch.add(wallMat, g, m);
