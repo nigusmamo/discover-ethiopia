@@ -1,6 +1,8 @@
 # Fasilides Castle — reference analysis and implementation plan
 
-Stage 1 of the procedural reconstruction at `/explore/fasilides-castle`. Every statement is
+Stage 1 of the procedural reconstruction of the castle. The standalone route
+`/explore/fasilides-castle` has since been removed; the castle is now explored only within
+the enclosure at `/explore/fasil-ghebbi`, which reuses these modules. Every statement is
 tagged:
 
 - **[D] documented**: a written source or a measured drawing says so.

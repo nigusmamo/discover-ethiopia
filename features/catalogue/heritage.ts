@@ -262,8 +262,6 @@ export const GONDAR = {
   summary:
     "Fasil Ghebbi is the walled royal enclosure founded by Emperor Fasilides in the 17th century, home to the emperors of Ethiopia. It was inscribed as a UNESCO World Heritage Site in 1979.",
   status: "available" as HeritageStatus,
-  /** The experience available in Gondar so far. */
-  explore: { name: "Fasilides Castle", href: "/explore/fasilides-castle" },
   /** The whole royal enclosure, with all its palaces placed from the plan. */
   enclosure: { name: "the Fasil Ghebbi", href: "/explore/fasil-ghebbi" },
   photo: {

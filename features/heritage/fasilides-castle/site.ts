@@ -1,19 +1,8 @@
 import * as THREE from "three";
 import { swayingGrassMaterial } from "@/engine/environment/vegetation";
-import { MeshBatch } from "@/engine/geometry/MeshBatch";
 import { scaleIndirectLight } from "@/engine/materials/painted";
 import { createStoneMaterial } from "@/engine/materials/stone";
 import { createWoodMaterial } from "@/engine/materials/wood";
-import type { SiteDefinition } from "@/engine/types";
-import { buildBalconies } from "./balconies";
-import { FRAME_BEARING } from "./dimensions";
-import { buildEnvironment } from "./environment";
-import { HOTSPOTS } from "./hotspots";
-import { buildKeep } from "./keep";
-import { restorationLayer } from "./restoration";
-import { buildEntranceStair } from "./stairs";
-import { buildTowers } from "./towers";
-import { buildWalkMap, insideCastle, walkSpawn } from "./walk";
 
 /** Indirect light inside, relative to outdoors; the eye's adaptation is imitated by exposure. */
 const INDOOR = 0.3;
@@ -61,53 +50,3 @@ export function createCastleMaterials(grass: ReturnType<typeof swayingGrassMater
     grass: grass.material,
   };
 }
-
-/** A true compass bearing (degrees) expressed in the castle's local frame. */
-const bearing = (trueDeg: number) => (trueDeg - FRAME_BEARING + 360) % 360;
-
-export const fasilidesCastle: SiteDefinition = {
-  id: "fasilides-castle",
-  name: "Fasilides Castle",
-  // Afternoon sun from the west-south-west, as in most photographs of the balcony front.
-  sun: { elevation: 46, azimuth: bearing(235), intensity: 3.0, shadowCenter: [0, 10, 0], shadowExtent: 34 },
-  views: {
-    overview: { label: "Full exterior", position: [-40, 26, -32], target: [0, 10, 0] },
-    front: { label: "Entrance front", position: [-3, 10, -46], target: [-1, 11, 0], fov: 50 },
-    balconyFront: { label: "Balcony front", position: [-46, 10, 2], target: [0, 11, 1], fov: 50 },
-    rear: { label: "South-east front", position: [3, 10, 46], target: [0, 11, 0], fov: 50 },
-    east: { label: "North-east front", position: [46, 10, -3], target: [0, 11, 0], fov: 50 },
-    aerial: { label: "Aerial", position: [0, 80, 0.01], target: [0, 0, 0], fov: 42 },
-    entrance: { label: "Main entrance", position: [-2.2, 2.2, -33], target: [-5.4, 6.0, -15], fov: 55 },
-    tower: { label: "Corner tower", position: [-21, 13, -21], target: [-10, 17, -10.8], fov: 45 },
-    tallTower: { label: "Tall tower", position: [-27, 22, 22], target: [-7, 21, 7], fov: 50 },
-    roof: { label: "Roof", position: [20, 28, -20], target: [0, 15, 0] },
-    balcony: { label: "Balcony", position: [-17, 10, -11], target: [-10.6, 8.4, -2], fov: 55 },
-    groundFloor: { label: "Ground floor", position: [-8, 1.7, -0.4], target: [6, 3.2, -0.4], fov: 70 },
-    courtRoom: { label: "Court room", position: [-7.9, 9.2, -7.2], target: [6, 10.2, -6.8], fov: 70 },
-    dining: { label: "Dining rooms", position: [7.6, 9.2, 6.6], target: [-2, 9.4, 3.2], fov: 72 },
-    staircase: { label: "Staircase", position: [-8.25, 1.7, 5.05], target: [-5.2, 3.4, 6.2], fov: 78 },
-    upperFloor: { label: "Upper floor", position: [-5.4, 15.9, 9.2], target: [-8.6, 16.4, 5.4], fov: 78 },
-    bedroom: { label: "Bedroom", position: [-5.4, 21.4, 9.2], target: [-9.6, 21.2, 6.2], fov: 78 },
-  },
-  defaultView: "overview",
-  hotspots: HOTSPOTS,
-  build(scene) {
-    const grass = swayingGrassMaterial(0.07);
-    const mats = createCastleMaterials(grass);
-    scene.fog = new THREE.FogExp2(0xc4cfda, 0.0012);
-    const batch = new MeshBatch();
-    buildKeep(batch, mats);
-    buildTowers(batch, mats);
-    buildEntranceStair(batch, mats);
-    buildBalconies(batch, mats.timber);
-    const environment = buildEnvironment(mats);
-    scene.add(...batch.build("fasilides"), ...environment.objects);
-    return {
-      walk: { map: buildWalkMap(environment.walk), spawn: walkSpawn() },
-      floorAt: () => 0,
-      exposureAt: (p) => (insideCastle(p) ? INDOOR_EXPOSURE : 1),
-      update: grass.update,
-      layers: [restorationLayer(Object.values(mats) as THREE.Material[])],
-    };
-  },
-};
