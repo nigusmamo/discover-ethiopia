@@ -309,14 +309,8 @@ export function GondarSection() {
             <p className="mt-6 text-base leading-relaxed text-limestone-2/90">{GONDAR.summary}</p>
             <div className="mt-10 flex flex-wrap items-center gap-5">
               <Link
-                href={GONDAR.explore.href}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-bronze px-5 py-2.5 text-sm font-semibold text-basalt transition hover:bg-bronze-2"
-              >
-                Explore {GONDAR.explore.name} <Arrow className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
                 href={GONDAR.enclosure.href}
-                className="group inline-flex items-center gap-2.5 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-limestone transition hover:border-bronze hover:text-bronze-2"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-bronze px-5 py-2.5 text-sm font-semibold text-basalt transition hover:bg-bronze-2"
               >
                 Explore {GONDAR.enclosure.name} <Arrow className="size-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
@@ -423,7 +417,6 @@ const AVAILABLE = [
   ...CHURCH_GROUPS.flatMap((g) => g.churches)
     .filter((c) => c.status === "available" && c.href)
     .map((c) => ({ id: c.id, name: c.name, href: c.href!, place: "Lalibela" })),
-  { id: "fasilides-castle", name: GONDAR.explore.name, href: GONDAR.explore.href, place: "Gondar" },
   { id: "fasil-ghebbi", name: "Fasil Ghebbi", href: GONDAR.enclosure.href, place: "Gondar" },
 ];
 

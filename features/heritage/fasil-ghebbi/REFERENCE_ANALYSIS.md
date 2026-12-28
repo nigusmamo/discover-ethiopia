@@ -260,8 +260,8 @@ trees inside the curtain wall. The town outside is not part of this work.
 - **`hotspots.ts`:** two new hotspots, with the same caveats as above:
   - the walled range;
   - the renewed grounds, which are named as modern works.
-- **`site.ts`:** the restored materials, for this scene only. The castle's own scene
-  (`/explore/fasilides-castle`) keeps its weathered look.
+- **`site.ts`:** the restored materials, applied to the shared castle materials in this
+  scene.
 - **Engine:** an opt-in `slabs` pattern for up-facing stone surfaces (engine/materials/
   stone.ts), used by the court and the passage.
 - **Collision check:** every walk was checked against every solid. None clashes.
